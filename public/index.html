@@ -137,6 +137,10 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
 .capa .btn{position:absolute;left:74.3%;top:74.7%;width:22.8%;height:8.5%;display:flex;align-items:center;justify-content:center;gap:.9cqw;
   background:#619376;color:#fff;border-radius:1.1cqw;font-size:2.3cqw;font-weight:500;letter-spacing:.2px;text-decoration:none;
   box-shadow:0 .2cqw .6cqw #0003;transition:background .15s,transform .15s}
+.capa .info{position:absolute;left:55.5%;top:39.5%;width:40.5%;padding:1.1cqw 1.5cqw;background:#ffffffb8;border-left:.45cqw solid #619376;border-radius:1cqw;
+  font-size:1.28cqw;line-height:1.4;color:#1d2b24;box-shadow:0 .2cqw .6cqw #0002}
+.capa .info b{display:block;font-size:1.45cqw;color:#1f6b46;margin-bottom:.35cqw}
+.capa .info p{margin:.3cqw 0 0}
 .capa .btn:hover{background:#4f8266;transform:translateY(-1px)}
 .capa .btn:focus-visible{outline:3px solid #1f6b46;outline-offset:3px}
 .capa .btn svg{width:1.7cqw;height:1.7cqw}
@@ -201,6 +205,11 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
     <img src="capa.jpg" alt="Dashboard Anatel — Indicadores de Reclamações" width="1590" height="892">
     <a class="btn" href="#painel">Acessar o Painel
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></a>
+    <div class="info" role="note" aria-label="Sobre a atualização dos dados">
+      <b>Sobre a atualização dos dados</b>
+      <p>A fonte é o arquivo de dados abertos da Anatel, que <u>não é publicado diariamente</u>. Verificamos o site da Anatel todos os dias e atualizamos o painel assim que há arquivo novo.</p>
+      <p>A data exibida é a da reclamação mais recente (Data de Abertura) disponível no arquivo, por isso costuma haver alguns dias de defasagem em relação ao dia de hoje. Sem arquivo novo, os dados permanecem os mesmos.</p>
+    </div>
     <div class="data" id="capaData"></div>
   </div>
 </section>
