@@ -201,7 +201,7 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
 .meto ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .niv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px;margin-top:6px;align-items:center}
 .niv .tag{justify-self:start}
-.guia{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
+.guia{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:8px}
 .guia h3{margin:0 0 4px;font-size:14px;color:var(--verde2);display:flex;align-items:center;gap:6px}
 .guia h3 b{background:var(--verde2);color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 .guia p{margin:0 0 8px;font-size:12.5px;color:#4a5a52;line-height:1.4}
@@ -222,6 +222,11 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
 .op .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .op .ic:has(img){border-radius:8px}
 .op .ic svg{width:16px;height:16px;fill:#fff}
+.moldura.sem-kpis .kpis{display:none}
+.qk{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.qk .flip .v{font-size:clamp(17px,1.65vw,28px)}
+@media(max-width:1100px){.qk{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.qk{grid-template-columns:repeat(2,1fr)}}
 .moldura.sem-filtros{grid-template-columns:1fr}
 .moldura.sem-filtros aside,.moldura.sem-filtros .kpis,.moldura.sem-filtros #ops{display:none}
 </style>
@@ -245,6 +250,7 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
     <div class="tab on" data-t="geral"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Análise Geral</div>
     <div class="tab" data-t="regional"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Análise Regional</div>
     <div class="tab" data-t="operadora"><svg viewBox="0 0 24 24"><path d="M12 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-1 5h2l3 6h-2l-.7-1.4h-2.6L10 22H8zM7.8 5.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6z"/></svg>Análise Operadora</div>
+    <div class="tab" data-t="qualidade"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1.2 14.2L7 12.4l1.4-1.4 2.4 2.4 4.8-4.8 1.4 1.4z"/></svg>Qualidade do Atendimento</div>
     <div class="tab" data-t="servicos"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zm-8.2 9L12 15l8.2-4L22 12l-10 5L2 12zm0 5L12 20l8.2-4L22 17l-10 5L2 17z"/></svg>Serviços e Assuntos</div>
     <div class="tab" data-t="metodologia"><svg viewBox="0 0 24 24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3zm2 2v11.2A3 3 0 0 1 8 16h9V6a1 1 0 0 0-1-1zm1 13a1 1 0 0 0 0 2h9v-2z"/></svg>Metodologia</div>
   </div>
@@ -323,12 +329,37 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
         </div>
       </div>
 
+      <div class="pane" id="p_qualidade">
+        <div class="qk">
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Taxa de resposta<span>↻</span></div><div class="v" id="q_resp">–</div></div><div class="card kpi face verso"><b class="vt">Respondidas ÷ total</b><span id="q_resp_d"></span></div></div></div>
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Taxa de resolução<span>✔</span></div><div class="v" id="q_resol">–</div></div><div class="card kpi face verso"><b class="vt">Resolvidas ÷ avaliadas</b><span id="q_resol_d"></span></div></div></div>
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Taxa de reabertura<span>↺</span></div><div class="v" id="q_reab">–</div></div><div class="card kpi face verso"><b class="vt">Reabertas ÷ respondidas</b><span id="q_reab_d"></span></div></div></div>
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Tempo médio de resposta<span>⏱</span></div><div class="v" id="q_tmr">–</div></div><div class="card kpi face verso"><b class="vt">TMR (dias)</b><span id="q_tmr_d"></span></div></div></div>
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Nota média<span>★</span></div><div class="v" id="q_nota">–</div></div><div class="card kpi face verso"><b class="vt">Soma das notas ÷ avaliações</b><span id="q_nota_d"></span></div></div></div>
+          <div class="flip" tabindex="0"><div class="fi"><div class="card kpi face"><div class="t">Saldo de satisfação<span>±</span></div><div class="v" id="q_saldo">–</div></div><div class="card kpi face verso"><b class="vt">% satisfeitos − % insatisfeitos</b><span id="q_saldo_d"></span></div></div></div>
+        </div>
+        <div class="g g2">
+          <div class="card"><h2>Funil do Atendimento</h2><div class="sub">Do registro da reclamação até a resolução — passe o mouse para ver cada etapa</div><div class="cv"><canvas id="cQFun"></canvas></div></div>
+          <div class="card"><h2>Evolução Mensal das Taxas</h2><div class="sub">Resposta, resolução e reabertura mês a mês <span class="avi">(o último mês costuma estar incompleto)</span></div><div class="cv"><canvas id="cQEv"></canvas></div></div>
+        </div>
+        <div class="g g2">
+          <div class="card"><h2>Taxa de Resolução por Operadora</h2><div class="sub">As 10 maiores em volume · vermelho = abaixo da média geral</div><div class="cv" style="height:340px"><canvas id="cQOp"></canvas></div></div>
+          <div class="card"><h2>Tempo Médio de Resposta por Operadora</h2><div class="sub">Dias até a resposta · vermelho = mais lento que a média geral</div><div class="cv" style="height:340px"><canvas id="cQTmr"></canvas></div></div>
+        </div>
+        <div class="g g2">
+          <div class="card"><h2>Taxa de Resolução por Assunto</h2><div class="sub">Os 10 assuntos mais frequentes · vermelho = abaixo da média <span id="aviQAs"></span></div><div class="cv" style="height:450px"><canvas id="cQAs"></canvas></div></div>
+          <div class="card"><h2>Distribuição das Notas por Assunto</h2><div class="sub">% de avaliações por nota — passe o mouse para ver a satisfação completa</div><div class="cv" style="height:450px"><canvas id="cQNo"></canvas></div></div>
+        </div>
+        <div class="g"><div class="card"><h2>Ranking de Estados pela Taxa de Resolução</h2><div class="sub">% de reclamações avaliadas que foram sinalizadas como resolvidas · vermelho = abaixo da média geral <span class="avi">(ignora o filtro de UF)</span></div><div class="cv" style="height:320px"><canvas id="cQUf"></canvas></div></div></div>
+        <div class="g"><div class="card"><h2>Volume × Taxa de Resolução por Operadora</h2><div class="sub">Eixo horizontal em escala logarítmica · linha tracejada = taxa geral · abaixo da linha e à direita = muita reclamação e pouca resolução</div><div class="cv" style="height:360px"><canvas id="cQDisp"></canvas></div></div></div>
+      </div>
+
       <div class="pane" id="p_metodologia">
         <div class="meto">
           <div class="card"><h2>Sobre este painel</h2><div class="sub">Para que serve e como navegar</div><dl>
             <dt>Objetivo</dt><dd>Acompanhar a qualidade do atendimento das prestadoras de telecomunicações a partir das reclamações registradas na Anatel (base “Consumidor — Indicadores de Qualidade de Atendimento”): quanto se reclama, de quê, onde, quão rápido a empresa responde e se o consumidor fica satisfeito.</dd>
             <dt>Recorte dos dados</dt><dd>Cada linha da origem é uma reclamação, agregada por mês, serviço, prestadora, UF e assunto. O painel mostra só totais, nunca dados de pessoas.</dd>
-            <dt>Como navegar</dt><dd>Use as abas para trocar de ângulo (geral, regional, operadora, serviços e assuntos) e a barra lateral e os ícones das operadoras para filtrar. Tudo se atualiza junto: indicadores, gráficos e tabelas.</dd>
+            <dt>Como navegar</dt><dd>Use as abas para trocar de ângulo (geral, regional, operadora, serviços e assuntos, qualidade do atendimento) e a barra lateral e os ícones das operadoras para filtrar. Tudo se atualiza junto: indicadores, gráficos e tabelas.</dd>
             <dt>Interações</dt><dd>Passe o mouse sobre barras, linhas, células e linhas de tabela para abrir o detalhe (volume, percentuais, satisfação). No mapa, clique em um estado para filtrar o painel por ele.</dd>
             <dt>Cores</dt><dd>Verde escuro = maior valor da escala; no mapa de calor, quanto mais escura a célula, maior a participação. Nos níveis de satisfação: verde = Excelente/Bom, laranja = Atenção, vermelho = Crítico.</dd>
           </dl></div>
@@ -365,6 +396,13 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
               <li><b>Operadora × Assunto:</b> onde cada uma concentra suas reclamações (as 10 maiores e os 8 assuntos principais).</li>
               <li><b>Reabertas:</b> vermelho = acima da média geral.</li>
               <li><b>Volume × Satisfação:</b> eixo horizontal logarítmico; a cor é o nível de satisfação.</li></ul></div>
+            <div><h3><b>5</b>Qualidade do Atendimento</h3><p>Se a reclamação foi bem tratada.</p><ul>
+              <li><b>Indicadores:</b> taxas de resposta, resolução e reabertura, TMR, nota média e saldo de satisfação; vire o cartão para ver a definição.</li>
+              <li><b>Funil do Atendimento:</b> reclamações abertas, respondidas, avaliadas e resolvidas; só as avaliadas entram na taxa de resolução.</li>
+              <li><b>Evolução Mensal das Taxas:</b> resposta, resolução e reabertura mês a mês; meses recentes têm poucas avaliações.</li>
+              <li><b>Operadoras:</b> taxa de resolução e TMR das 10 maiores; vermelho = pior que a média geral.</li>
+              <li><b>Assuntos:</b> taxa de resolução e distribuição das notas dos 10 assuntos mais frequentes.</li>
+              <li><b>Estados e dispersão:</b> ranking de estados pela resolução e volume × resolução por operadora.</li></ul></div>
           </div></div>
         <div class="meto">
           <div class="card"><h2>Glossário</h2><div class="sub">Termos usados neste painel</div><dl id="glossario"></dl></div>
@@ -481,7 +519,7 @@ function barras(id, itens, tooltipFn, horiz) {
                y: {display: horiz, beginAtZero: true, grid: {display: false}, border: {display: false}, ticks: {color: "#222", font: {size: 12},
                     callback: function (v) { return horiz ? quebra(this.getLabelForValue(v), 28) : ""; }}}}}});
 }
-["cEvOp", "cOp", "cAss", "cMes", "cSv", "cTmr", "cEv", "cReab", "cDisp", "cNota"].forEach(id => $(id).addEventListener("mouseleave", esconderTip));
+["cEvOp", "cOp", "cAss", "cMes", "cSv", "cTmr", "cEv", "cReab", "cDisp", "cNota", "cQFun", "cQEv", "cQOp", "cQTmr", "cQAs", "cQNo", "cQUf", "cQDisp"].forEach(id => $(id).addEventListener("mouseleave", esconderTip));
 
 /* ---------- mapa do Brasil por UF ---------- */
 const UF_NOME = {AC:"Acre",AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MG:"Minas Gerais",MS:"Mato Grosso do Sul",MT:"Mato Grosso",PA:"Pará",PB:"Paraíba",PE:"Pernambuco",PI:"Piauí",PR:"Paraná",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RO:"Rondônia",RR:"Roraima",RS:"Rio Grande do Sul",SC:"Santa Catarina",SE:"Sergipe",SP:"São Paulo",TO:"Tocantins"};
@@ -621,6 +659,113 @@ function renderServicos() {
       scales: {x: {type: "logarithmic", title: {display: true, text: "Reclamações (escala log)", color: "#666"}, grid: {color: "#e6eee9"}, ticks: {maxRotation: 0, autoSkip: false, callback: v => [1].includes(+String(v)[0]) && String(v).replace(/0/g, "").length === 1 ? compacto(v) : ""}},
                y: {title: {display: true, text: "% satisfeitos", color: "#666"}, grid: {color: "#e6eee9"}, ticks: {callback: v => v + "%"}}}}};
   grafico("cDisp", dsp); charts.cDisp.$nomes = O.map((o, i) => top.includes(i) ? o.nome : ""); charts.cDisp.update("none");
+}
+
+/* ---------- aba Qualidade do Atendimento ---------- */
+const VERM = "#e8928a", VERM_H = "#e0382d", VERDE = "#a9cdb7", VERDE_H = "#6fae8a";
+const difPP = (d, un = " p.p.") => d == null ? "–" : `<span class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" : ""}${num(d, 1)}${un}</span>`;
+const mediaLinha = {id: "mediaLinha", afterDatasetsDraw(c) {   /* linha tracejada horizontal na taxa geral */
+  if (c.$media == null) return; const y = c.scales.y.getPixelForValue(c.$media), a = c.chartArea; if (y < a.top || y > a.bottom) return;
+  const {ctx} = c; ctx.save(); ctx.strokeStyle = "#444"; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke(); ctx.restore(); }};
+/* barras (horizontais ou verticais) de uma taxa, com cor de alerta e rótulo no fim */
+function barraTaxa(id, itens, valor, fmt, pior, tipFn, horiz, titulos) {
+  grafico(id, {type: "bar", plugins: [rotFmt(fmt)],
+    data: {labels: itens.map(i => titulos ? titulos(i) : i.nome), datasets: [{data: itens.map(valor),
+      backgroundColor: itens.map(i => pior(i) ? VERM : VERDE), hoverBackgroundColor: itens.map(i => pior(i) ? VERM_H : VERDE_H), borderRadius: 2, barPercentage: .66}]},
+    options: {indexAxis: horiz ? "y" : "x", maintainAspectRatio: false, layout: {padding: {top: 22, right: horiz ? 58 : 4}},
+      plugins: {legend: {display: false}, tooltip: dsExterno(i => tipFn(itens[i]))},
+      scales: {x: {display: !horiz, grid: {display: false}, border: {display: false}, ticks: {color: "#222", font: {size: 12}, maxRotation: 0, autoSkip: false}},
+               y: {display: horiz, beginAtZero: true, grid: {display: false}, border: {display: false}, ticks: {color: "#222", font: {size: 12}, autoSkip: false, callback: function (v) { return horiz ? quebra(this.getLabelForValue(v), 34) : ""; }}}}}});
+}
+function renderQualidade() {
+  const k = D.kpis, s = D.sat, aval = k.resolvidas + k.nao_resolvidas, Q = (D.qualidade || {}).assuntos || [];
+  const kp = (id, v, d) => { $("q_" + id).textContent = v; $("q_" + id + "_d").innerHTML = d; };
+  kp("resp", pc(k.pct_respondidas), `<b>${num(k.respondidas)}</b> de <b>${num(k.total)}</b> reclamações foram respondidas pela empresa.`);
+  kp("resol", pc(k.pct_resolvidas), `<b>${num(k.resolvidas)}</b> de <b>${num(aval)}</b> avaliadas foram sinalizadas como resolvidas.`);
+  kp("reab", pc(k.pct_reabertas), `<b>${num(k.reabertas)}</b> de <b>${num(k.respondidas)}</b> respondidas foram reabertas.`);
+  kp("tmr", k.tmr == null ? "–" : num(k.tmr, 1) + " d", `Média de dias entre a abertura e a resposta da empresa.`);
+  kp("nota", num(s.nota, 2), `Nota de 1 a 5 dada pelo consumidor · <b>${num(s.avaliacoes)}</b> avaliações.`);
+  kp("saldo", s.saldo == null ? "–" : (s.saldo > 0 ? "+" : "") + num(s.saldo, 1) + " p.p.", `<b>${pc(s.satisfeitos)}</b> satisfeitos menos <b>${pc(s.insatisfeitos)}</b> insatisfeitos.`);
+  document.querySelectorAll("#p_qualidade .avi").forEach(e => e.style.display = $("fUf").value ? "" : "none");
+  $("aviQAs").textContent = D.assunto_filtra_uf ? "(o filtro de UF não se aplica a este gráfico)" : "";
+  const media = k.pct_resolvidas, tmrMedio = k.tmr, aval_ = x => x.resolvidas + x.nao_resolvidas;
+
+  /* 1. funil */
+  const et = [["Reclamações abertas", k.total, "Todas as reclamações registradas no período."],
+              ["Respondidas pela empresa", k.respondidas, "A empresa respondeu dentro da plataforma da Anatel."],
+              ["Avaliadas pelo consumidor", aval, "O consumidor indicou se o problema foi resolvido ou não. Só estas entram na taxa de resolução."],
+              ["Resolvidas", k.resolvidas, "O consumidor sinalizou que o problema foi resolvido."]];
+  grafico("cQFun", {type: "bar", plugins: [rotFmt(v => compacto(v))],
+    data: {labels: et.map(e => e[0]), datasets: [{data: et.map(e => e[1]), backgroundColor: ["#a9cdb7", "#7fb797", "#4f9a73", "#1f6b46"], borderRadius: 2, barPercentage: .7}]},
+    options: {indexAxis: "y", maintainAspectRatio: false, layout: {padding: {right: 66}},
+      plugins: {legend: {display: false}, tooltip: dsExterno(i => { const [n, v, d] = et[i];
+        const l = [["Quantidade", num(v)], ["% das reclamações abertas", pc(k.total ? 100 * v / k.total : null, 1)]];
+        if (i === 3) l.push(["Taxa de resolução (÷ avaliadas)", pc(k.pct_resolvidas)]);
+        if (i === 2) l.push(["% que avaliou", pc(k.respondidas ? 100 * aval / k.respondidas : null, 1) + " das respondidas"]);
+        return tipKV(n, "", l, d); })},
+      scales: {x: {display: false, beginAtZero: true}, y: {grid: {display: false}, border: {display: false}, ticks: {color: "#222", font: {size: 13}}}}}});
+
+  /* 2. evolução mensal das taxas */
+  const porAno = !!$("fAno").value, S = D.serie, L = S.map(m => rotuloMes(m.periodo, porAno));
+  const ds = (nome, f, c) => ({label: nome, data: S.map(f), borderColor: c, backgroundColor: c, borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 4, tension: .25});
+  grafico("cQEv", {type: "line",
+    data: {labels: L, datasets: [ds("Resolução", m => m.pct_resolvidas, "#1f6b46"), ds("Resposta", m => m.pct_respondidas, "#1f7bff"), ds("Reabertura", m => m.pct_reabertas, "#e0382d")]},
+    options: {maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}},
+        tooltip: dsExterno(i => { const m = S[i], a = S[i - 1], p = m.periodo;
+          return tipKV(`${MESES[+p.slice(5) - 1]}/${p.slice(0, 4)}`, `${num(m.total)} reclamações no mês`,
+            [["% resolvidas", pc(m.pct_resolvidas), "#1f6b46"], ["% respondidas", pc(m.pct_respondidas), "#1f7bff"], ["% reabertas", pc(m.pct_reabertas), "#e0382d"],
+             ["Nota média", num(m.nota, 2)], ["TMR", num(m.tmr, 1) + " dias"],
+             ["Resolução vs mês anterior", a ? difPP(m.pct_resolvidas - a.pct_resolvidas) : "–"]],
+            "Meses recentes têm poucas avaliações e podem parecer melhores do que são."); }, "wide")},
+      scales: {x: {grid: {display: false}, ticks: {color: "#444", maxTicksLimit: 14}}, y: {beginAtZero: true, max: 100, grid: {color: "#e6eee9"}, ticks: {callback: v => v + "%"}}}}});
+
+  /* 3. resolução por operadora  e  4. TMR por operadora */
+  const ops = D.operadoras.slice(0, 10).filter(o => o.pct_resolvidas != null);
+  const porRes = ops.slice().sort((a, b) => b.pct_resolvidas - a.pct_resolvidas);
+  barraTaxa("cQOp", porRes, o => o.pct_resolvidas, v => pc(v), o => media != null && o.pct_resolvidas < media, o => {
+    const pos = porRes.indexOf(o) + 1;
+    return tipKV(o.nome, `${num(o.total)} reclamações`, [["% resolvidas", pc(o.pct_resolvidas)], ["Resolvidas / avaliadas", `${num(o.resolvidas)} / ${num(aval_(o))}`],
+      ["Média geral", pc(media)], ["Diferença", difPP(o.pct_resolvidas - media)], ["Posição", `${pos}º de ${porRes.length}`], ["% respondidas", pc(o.pct_respondidas)]]); }, true);
+  const porTmr = ops.filter(o => o.tmr != null).sort((a, b) => a.tmr - b.tmr);
+  barraTaxa("cQTmr", porTmr, o => o.tmr, v => num(v, 1), o => tmrMedio != null && o.tmr > tmrMedio, o => {
+    const d = o.tmr - tmrMedio;
+    return tipKV(o.nome, `${num(o.total)} reclamações`, [["TMR", num(o.tmr, 1) + " dias"], ["Média geral", num(tmrMedio, 1) + " dias"],
+      ["Diferença", `<span class="${d > 0 ? "neg" : "pos"}">${d > 0 ? "+" : ""}${num(d, 1)} dia(s)</span>`], ["Respondidas", num(o.respondidas)], ["% respondidas", pc(o.pct_respondidas)]]); }, true);
+
+  /* 5. resolução por assunto  e  6. notas por assunto */
+  const qRes = Q.filter(a => a.pct_resolvidas != null).sort((a, b) => b.pct_resolvidas - a.pct_resolvidas);
+  barraTaxa("cQAs", qRes, a => a.pct_resolvidas, v => pc(v), a => media != null && a.pct_resolvidas < media, a =>
+    tipKV(curto(a.nome, 60), a.nome.includes(",") || a.nome.length > 60 ? a.nome : `${num(a.total)} reclamações`,
+      [["% resolvidas", pc(a.pct_resolvidas)], ["Resolvidas / avaliadas", `${num(a.resolvidas)} / ${num(aval_(a))}`], ["Média geral", pc(media)], ["Diferença", difPP(a.pct_resolvidas - media)],
+       ["% reabertas", pc(a.pct_reabertas)], ["TMR", num(a.tmr, 1) + " dias"], ["Reclamações", num(a.total)]]), true, a => a.nome);
+  const ordemNotas = ["Muito insat.", "Insatisfeito", "Indiferente", "Satisfeito", "Muito satisf."], QA = Q.filter(a => a.sat.avaliacoes);
+  grafico("cQNo", {type: "bar",
+    data: {labels: QA.map(a => a.nome), datasets: ordemNotas.map(lb => ({label: lb, data: QA.map(a => (a.sat.dist.find(d => d.label === lb) || {}).pct || 0), backgroundColor: COR_NOTA[lb], borderWidth: 0}))},
+    options: {indexAxis: "y", maintainAspectRatio: false, interaction: {mode: "nearest", axis: "y", intersect: false},
+      plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}}, tooltip: dsExterno(i => tipSatisfacao(curto(QA[i].nome, 60), QA[i].sat, ` · ${num(QA[i].total)} reclamações`))},
+      scales: {x: {stacked: true, max: 100, grid: {color: "#e6eee9"}, ticks: {callback: v => v + "%"}},
+               y: {stacked: true, grid: {display: false}, border: {display: false}, ticks: {color: "#222", font: {size: 12}, autoSkip: false, callback: function (v) { return quebra(this.getLabelForValue(v), 34); }}}}}});
+
+  /* 7. ranking de UFs */
+  const ufs = D.regional.filter(r => r.pct_resolvidas != null && r.nome !== "N/I").sort((a, b) => b.pct_resolvidas - a.pct_resolvidas);
+  barraTaxa("cQUf", ufs, r => r.pct_resolvidas, v => num(v, 0) + "%", r => media != null && r.pct_resolvidas < media, r =>
+    tipKV(`${r.nome} — ${UF_NOME[r.nome] || r.nome}`, `${num(r.total)} reclamações`,
+      [["% resolvidas", pc(r.pct_resolvidas)], ["Resolvidas / avaliadas", `${num(r.resolvidas)} / ${num(aval_(r))}`], ["Média geral", pc(media)], ["Diferença", difPP(r.pct_resolvidas - media)],
+       ["Posição", `${ufs.indexOf(r) + 1}º de ${ufs.length}`], ["TMR", num(r.tmr, 1) + " dias"], ["Nota média", num(r.sat.nota, 2)]]), false);
+
+  /* 8. dispersão volume × resolução */
+  const O = D.operadoras.filter(o => o.pct_resolvidas != null && aval_(o) >= 200), top = O.map((o, i) => i).sort((a, b) => O[b].total - O[a].total).slice(0, 7);
+  grafico("cQDisp", {type: "scatter", plugins: [rotPontos, mediaLinha],
+    data: {datasets: [{data: O.map(o => ({x: o.total, y: o.pct_resolvidas})), pointRadius: 7, pointHoverRadius: 9, borderColor: "#fff", borderWidth: 1.5,
+      backgroundColor: O.map(o => media != null && o.pct_resolvidas < media ? VERM_H : "#1f6b46")}]},
+    options: {maintainAspectRatio: false, layout: {padding: {right: 70, top: 8}},
+      plugins: {legend: {display: false}, tooltip: dsExterno(i => { const o = O[i];
+        return tipKV(o.nome, `${num(o.total)} reclamações`, [["% resolvidas", pc(o.pct_resolvidas)], ["Média geral", pc(media)], ["Diferença", difPP(o.pct_resolvidas - media)],
+          ["Avaliadas", num(aval_(o))], ["TMR", num(o.tmr, 1) + " dias"], ["Nota média", num(o.sat.nota, 2)]], "Operadoras com ao menos 200 avaliações."); })},
+      scales: {x: {type: "logarithmic", title: {display: true, text: "Reclamações (escala log)", color: "#666"}, grid: {color: "#e6eee9"}, ticks: {maxRotation: 0, autoSkip: false, callback: v => [1].includes(+String(v)[0]) && String(v).replace(/0/g, "").length === 1 ? compacto(v) : ""}},
+               y: {title: {display: true, text: "% resolvidas", color: "#666"}, grid: {color: "#e6eee9"}, ticks: {callback: v => v + "%"}}}}});
+  charts.cQDisp.$nomes = O.map((o, i) => top.includes(i) ? o.nome : ""); charts.cQDisp.$media = media; charts.cQDisp.update("none");
 }
 
 /* ---------- aba Metodologia ---------- */
@@ -791,7 +936,7 @@ function render() {
   $("tOp").innerHTML = `<thead><tr><th>Operadora</th><th>Reclamações</th><th>% respondidas</th><th>% resolvidas</th><th>TMR (dias)</th><th>Nota média</th><th>Satisfeitos</th><th>Insatisfeitos</th></tr></thead><tbody>` +
     D.operadoras.map((r, i) => `<tr data-i="${i}"><td>${r.nome}</td><td>${num(r.total)}</td><td>${pc(r.pct_respondidas)}</td><td>${pc(r.pct_resolvidas)}</td><td>${num(r.tmr, 1)}</td><td>${num(r.sat.nota, 2)}</td><td class="pos">${pc(r.sat.satisfeitos)}</td><td class="neg">${pc(r.sat.insatisfeitos)}</td></tr>`).join("") + "</tbody>";
 
-  renderServicos(); renderOperadora();
+  renderServicos(); renderOperadora(); renderQualidade();
   const m = D.meta;
   $("rodape").textContent = `${num(m.registros_origem)} registros de origem · ${m.periodo[0]} a ${m.periodo[1]} · dados processados em ${new Date(m.atualizado_em).toLocaleString("pt-BR")} · fonte verificada em ${new Date(m.verificado_em).toLocaleString("pt-BR")} · verificação automática diária · Licença: Creative Commons Attribution (Anatel)`;
 }
@@ -853,7 +998,7 @@ $("fAno").addEventListener("change", () => { opcoesMes(); carregar(); });   // t
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p_" + t.dataset.t));
-  document.querySelector(".moldura").classList.toggle("sem-filtros", t.dataset.t === "metodologia");
+  document.querySelector(".moldura").classList.toggle("sem-filtros", t.dataset.t === "metodologia"); document.querySelector(".moldura").classList.toggle("sem-kpis", t.dataset.t === "qualidade");
   esconderTip(); Object.values(charts).forEach(c => c.resize()); if (t.dataset.t === "regional") desenharMapa(); if (t.dataset.t === "metodologia") abrirMetodologia();
 }));
 carregar().catch(e => { $("aviso").style.display = "block"; $("aviso").textContent = "Falha ao carregar: " + e; });

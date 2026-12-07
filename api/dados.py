@@ -220,6 +220,9 @@ def montar(q):
         if len(lst) < 7:
             v = dia_acc[d]
             lst.append({"dia": d, "total": v[0], "respondida": v[1], "resolvida": v[2], "pct": _div(v[2], v[0], 100, 2)})
+    # aba Qualidade do Atendimento: indicadores de resposta/resolução/satisfação por assunto (os 10 de maior volume)
+    qualidade = {"assuntos": [{"nome": k, "total": int(v[0]), "sat": sat(v), **resumo(v)}
+                              for k, v in sorted(ass.items(), key=lambda x: -x[1][0])[:10] if v[0]]}
     servicos = _bloco_servicos(A, B, ano, mes, pr, uf, sv, base, no_ano, no_mes, z)
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
     try:                                        # última checagem do workflow (opcional)
@@ -232,7 +235,7 @@ def montar(q):
                    "prestadoras": sorted({r[2] for r in A}), "principais": _principais(A), "ufs": sorted({r[3] for r in A})},
         "kpis": resumo(tot), "sat": sat(tot), "serie": meses, "evolucao_op": evolucao_op,
         "dias": dias, "ultima_data": _ultima_data(), "operadoras": top_op, "assuntos": assuntos, "regional": regional,
-        "assunto_filtra_uf": bool(uf), "servicos": servicos,
+        "assunto_filtra_uf": bool(uf), "servicos": servicos, "qualidade": qualidade,
     }
 
 
