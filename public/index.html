@@ -119,6 +119,26 @@ tbody tr:hover{background:#e9f3ed}
 .dr em{font-style:normal;color:#999;text-align:right;font-size:10px}
 .rod{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #eee;margin:8px -14px -4px;padding:8px 14px 0;font-size:10px;color:var(--mut)}
 .rod b{display:block;color:#222;font-size:11px;margin-top:2px}
+#tip:has(.ts){padding:0;width:600px;max-width:calc(100vw - 16px);border:1px solid #e3e3df;border-radius:14px;box-shadow:0 8px 28px #0002;overflow:hidden}
+.ts{color:#1d1d1b;font-size:12px}
+.ts-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 22px 14px}
+.ts-t{font-size:15px;font-weight:700}.ts-s{font-size:12px;color:#6f6f6a;margin-top:3px}
+.ts-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ts-badge i,.ts-f b i,.ts-r span i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.ts-cols{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e8e8e4;border-bottom:1px solid #e8e8e4}
+.ts-cols>div{padding:12px 22px 14px 22px;border-left:1px solid #e8e8e4}.ts-cols>div:first-child{border-left:0}
+.ts-cols span,.ts-l,.ts-f span{display:block;white-space:nowrap;font-size:10.5px;color:#6f6f6a;letter-spacing:.5px;text-transform:uppercase}
+.ts-cols b{display:block;font-size:26px;font-weight:600;line-height:1.15;margin:6px 0 4px}
+.ts-cols em{font-style:normal;font-size:10.5px;color:#8a8a84}
+.ts-d{padding:14px 22px 12px}.ts-l{margin-bottom:8px}
+.ts-r{display:grid;grid-template-columns:104px 1fr 44px 52px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
+.ts-r span{display:flex;align-items:center;gap:8px}
+.ts-b{height:6px;background:#efefeb;border-radius:3px}.ts-b i{display:block;height:100%;border-radius:3px}
+.ts-r b{text-align:right;font-weight:600}.ts-r em{font-style:normal;text-align:right;color:#9a9a94;font-size:11px}
+.ts-f{display:grid;grid-template-columns:.85fr 1fr 1.45fr;border-top:1px solid #e8e8e4}
+.ts-f>div{padding:12px 16px 14px 22px;border-left:1px solid #e8e8e4}.ts-f>div:first-child{border-left:0}
+.ts-f b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:13px;font-weight:600;margin-top:5px}
+.ts-f u{text-decoration:none}.ts-f small{font-size:11px;font-weight:400;margin-right:4px}.ts-f b{flex-wrap:nowrap;white-space:nowrap}
 .sv{margin:7px 0}.sv span{display:block;font-size:11px;margin-bottom:2px}
 .sv div{display:flex;justify-content:space-between;color:#fff;font-size:11px;padding:3px 7px;border-radius:3px}
 #aviso{display:none;background:#fff4e5;border:1px solid #f5b64a;color:#7a4b00;padding:10px 14px;border-radius:8px;margin-bottom:12px}
@@ -396,19 +416,24 @@ function mostrarTip(html, x, y, classe) {
 }
 const esconderTip = () => tip.style.display = "none";
 
+const TS_COR = {"Muito satisf.": "#3b6d11", "Satisfeito": "#97c459", "Indiferente": "#888780", "Insatisfeito": "#f0997b", "Muito insat.": "#e24b4a"};
+const TS_NIVEL = {"Excelente": ["#e3f1da", "#27500a", "#3b6d11"], "Bom": ["#eaf3de", "#3b6d11", "#97c459"], "Atenção": ["#faeeda", "#854f0b", "#ba7517"],
+  "Crítico": ["#fcebeb", "#a32d2d", "#e24b4a"], "Sem dados": ["#f1efe8", "#5f5e5a", "#888780"]};
 function tipSatisfacao(titulo, s, extra = "") {
-  const cls = s.saldo >= 0 ? "pos" : "neg";
-  return `<h3>${titulo}<span class="tag">${s.nivel}</span></h3>
-    <div class="s">${num(s.avaliacoes)} avaliações no período${extra}</div>
-    <div class="cols"><div><span>Nota média</span><b>${num(s.nota, 1)}</b><i>de 5,0</i></div>
-      <div><span>Satisfeitos</span><b class="pos">${pc(s.satisfeitos)}</b><i>Satisf. + Muito satisf.</i></div>
-      <div><span>Insatisfeitos</span><b class="neg">${pc(s.insatisfeitos)}</b><i>Insat. + Muito insat.</i></div>
-      <div><span>Saldo</span><b class="${cls}">${s.saldo == null ? "–" : (s.saldo > 0 ? "+" : "") + num(s.saldo, 1)}</b><i>pontos percentuais</i></div></div>
-    <h4>Distribuição por categoria</h4>
-    ${s.dist.map(d => `<div class="dr"><span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${COR[d.label]};margin-right:5px"></i>${d.label}</span>
-      <div class="b"><i style="width:${d.pct}%;background:${COR[d.label]}"></i></div><b>${num(d.pct, 1)}%</b><em>${num(d.n)}</em></div>`).join("")}
-    <div class="rod"><div>NÍVEL DE SATISFAÇÃO<b>${s.nivel}</b></div><div>CATEGORIA PREDOMINANTE<b>${s.predominante}</b></div>
-      <div>POSITIVOS VS NEGATIVOS<b><span class="pos">${pc(s.satisfeitos)}</span> <span class="neg">${pc(s.insatisfeitos)}</span></b></div></div>`;
+  const nv = TS_NIVEL[s.nivel] || TS_NIVEL["Sem dados"];
+  const saldoCor = s.saldo != null && s.saldo < 0 ? "#a32d2d" : "#185fa5";
+  return `<div class="ts"><div class="ts-h"><div><div class="ts-t">${titulo}</div><div class="ts-s">${num(s.avaliacoes)} avaliações no período${extra}</div></div>
+    <span class="ts-badge" style="background:${nv[0]};color:${nv[1]}"><i style="background:${nv[2]}"></i>${s.nivel}</span></div>
+    <div class="ts-cols"><div><span>Nota média</span><b>${num(s.nota, 1)}</b><em>de 5,0</em></div>
+      <div><span>Satisfeitos</span><b style="color:#3b6d11">${pc(s.satisfeitos)}</b><em>Satisf. + Muito satisf.</em></div>
+      <div><span>Insatisfeitos</span><b style="color:#a32d2d">${pc(s.insatisfeitos)}</b><em>Insat. + Muito insat.</em></div>
+      <div><span>Saldo</span><b style="color:${saldoCor}">${s.saldo == null ? "–" : (s.saldo > 0 ? "+" : "") + num(s.saldo, 1)}</b><em>pontos percentuais</em></div></div>
+    <div class="ts-d"><div class="ts-l">Distribuição por categoria</div>
+    ${s.dist.map(d => `<div class="ts-r"><span><i style="background:${TS_COR[d.label]}"></i>${d.label}</span>
+      <div class="ts-b"><i style="width:${d.pct}%;background:${TS_COR[d.label]}"></i></div><b>${num(d.pct, 1)}%</b><em>${num(d.n)}</em></div>`).join("")}</div>
+    <div class="ts-f"><div><span>Nível de satisfação</span><b><i style="background:${nv[2]}"></i>${s.nivel}</b></div>
+      <div><span>Categoria predominante</span><b>${s.predominante}</b></div>
+      <div><span>Positivos vs negativos</span><b><u style="color:#3b6d11">${pc(s.satisfeitos)}</u> <small style="color:#3b6d11">positivos</small> <u style="color:#a32d2d">${pc(s.insatisfeitos)}</u> <small style="color:#a32d2d">negativos</small></b></div></div></div>`;
 }
 function tipServicos(titulo, servicos, total) {
   return `<h3>📊 ${titulo}</h3><div class="s" style="margin-top:6px">${num(total)} reclamações</div>` +
