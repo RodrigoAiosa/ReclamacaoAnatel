@@ -418,7 +418,7 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
         </div>
         <div class="card" style="margin-bottom:12px"><h2>Como os dados chegam ao painel</h2><div class="sub">Do arquivo da Anatel até a tela, sem passo manual</div>
           <ol class="fluxo">
-            <li><b>Fonte</b>A Anatel publica um arquivo ZIP (~2,4 GB) com todas as reclamações, atualizado a cada ~2 dias.</li>
+            <li><b>Fonte</b>A Anatel publica um arquivo ZIP (~100 MB, ~2,4 GB descompactado) com todas as reclamações, atualizado a cada ~2 dias.</li>
             <li><b>Verificação diária</b>Todo dia às 03:43 (Brasília) o GitHub Actions confere se o arquivo mudou (impressão digital SHA-256).</li>
             <li><b>Processamento</b>Se há novidade, um script Python com DuckDB lê as ~12 milhões de linhas e agrega em cerca de 25 segundos.</li>
             <li><b>Armazenamento</b>Os agregados, bem menores, são gravados em arquivos compactados no GitHub, junto com o log da execução.</li>
