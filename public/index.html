@@ -367,7 +367,7 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
             <dt>Ano e Mês</dt><dd>Definem o período dos indicadores, da satisfação e dos rankings. Sem mês escolhido, vale o ano inteiro.</dd>
             <dt>Serviço</dt><dd>Restringe tudo a um tipo de serviço, exceto as comparações entre serviços (aba Serviços e Assuntos), que sempre mostram todos para permitir comparar.</dd>
             <dt>Operadora e ícones</dt><dd>Filtram por prestadora. Os ícones Claro, Vivo e TIM são atalhos para as três maiores; “Todas” limpa o filtro. O mapa de calor Operadora × Assunto ignora este filtro, pois compara as operadoras entre si.</dd>
-            <dt>UF</dt><dd>Restringe a um estado (também pelo clique no mapa). Não se aplica aos gráficos por assunto nem ao detalhe diário, que não são agregados por UF.</dd>
+            <dt>UF</dt><dd>Restringe a um estado (também pelo clique no mapa). Não se aplica aos gráficos por assunto nem ao detalhe diário, que não são agregados por UF; na aba Qualidade do Atendimento, o ranking de estados também ignora este filtro, para permitir comparar os estados.</dd>
             <dt>Combinações sem dados</dt><dd>Quando um recorte não tem avaliações, o nível aparece como “Sem dados”, em vez de um zero que pareceria resultado ruim.</dd>
           </dl></div>
         </div>
@@ -776,6 +776,8 @@ function renderMetodologia(X) {
     ["Reclamação", "Demanda registrada pelo consumidor contra uma prestadora, na data de abertura (<i>Data Abertura</i>)."],
     ["Respondida", "Reclamação que a empresa respondeu dentro da plataforma de atendimento da Anatel."],
     ["Resolvida", "Reclamação que o consumidor sinalizou como resolvida ao avaliar o atendimento. Só entram na conta as reclamações avaliadas (resolvida ou não resolvida)."],
+    ["Avaliada", "Reclamação em que o consumidor informou se o problema foi resolvido ou não. É a base da taxa de resolução e costuma ser bem menor que o total de reclamações."],
+    ["Funil do atendimento", "As etapas da reclamação: aberta, respondida pela empresa, avaliada pelo consumidor e resolvida. Mostra onde o atendimento “perde” casos."],
     ["Reaberta", "Reclamação que o consumidor reabriu depois da resposta da empresa."],
     ["Nota (1 a 5)", "Avaliação do consumidor sobre o atendimento: 1 = muito insatisfeito, 5 = muito satisfeito."],
     ["TMR", "Tempo Médio de Resposta, em dias, entre a abertura e a resposta da empresa."],
@@ -808,6 +810,7 @@ function renderMetodologia(X) {
     "A nota e o % de resolvidas vêm só de quem avaliou o atendimento; o número de avaliações é menor que o de reclamações.",
     "Reclamação é diferente de cliente: operadoras com mais clientes tendem a ter mais reclamações. Compare também os percentuais, não só o volume.",
     "Nas demais abas, os filtros valem para toda a página, com exceções: o filtro de UF não se aplica aos gráficos de assuntos nem ao detalhe diário; as comparações entre serviços ignoram o filtro de Serviço; o mapa de calor ignora o filtro de Operadora.",
+    "Na aba Qualidade do Atendimento, as etapas do funil não são estritamente encadeadas: “avaliadas” é a parcela dos consumidores que informou se o problema foi resolvido, e a taxa de resolução considera só essas. A dispersão mostra apenas operadoras com ao menos 200 avaliações, e o último mês costuma parecer melhor por ter poucas avaliações.",
     "As operadoras mostradas são as 20 de maior volume; as demais entram nos totais, mas não nos rankings.",
     "Dados da fonte podem ser corrigidos pela Anatel depois da publicação, e o último mês costuma estar incompleto."
   ].map(t => `<li>${t}</li>`).join("");
