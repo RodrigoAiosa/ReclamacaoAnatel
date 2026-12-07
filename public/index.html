@@ -143,6 +143,11 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
 .capa .info p{margin:.3cqw 0 0}
 .capa .info .datas{display:flex;flex-direction:column;gap:.1cqw;margin-top:.5cqw;padding-top:.4cqw;border-top:1px solid #1f6b4640;font-size:1.15cqw}
 .capa .info .datas strong{color:#1f6b46}
+.capa .info .dt{position:relative}
+.capa .info .i{display:inline-flex;align-items:center;justify-content:center;width:1.5cqw;height:1.5cqw;margin-left:.5cqw;padding:0;vertical-align:.1cqw;border:1px solid #1f6b46;border-radius:50%;background:#fff;color:#1f6b46;font:italic 700 1.05cqw/1 Georgia,serif;cursor:help}
+.capa .info .i:hover,.capa .info .i:focus-visible,.capa .info .dt.aberto .i{background:#1f6b46;color:#fff;outline:none}
+.capa .info .tip{display:none;position:absolute;left:0;bottom:calc(100% + .4cqw);width:30cqw;padding:.7cqw .9cqw;background:#1f6b46;color:#fff;border-radius:.8cqw;font-style:normal;font-size:1.1cqw;line-height:1.35;box-shadow:0 .3cqw .9cqw #0004;z-index:5}
+.capa .info .dt:hover .tip,.capa .info .dt:focus-within .tip,.capa .info .dt.aberto .tip{display:block}
 .capa .btn:hover{background:#4f8266;transform:translateY(-1px)}
 .capa .btn:focus-visible{outline:3px solid #1f6b46;outline-offset:3px}
 .capa .btn svg{width:1.7cqw;height:1.7cqw}
@@ -211,7 +216,7 @@ footer{font-size:11px;color:#4f6c5e;margin:10px 4px 0;text-align:center}
       <b>Sobre a atualização dos dados</b>
       <p>A fonte é o arquivo de dados abertos da Anatel, que <u>não é publicado diariamente</u>. Verificamos o site da Anatel todos os dias e atualizamos o painel quando há arquivo novo; sem arquivo novo, os dados permanecem os mesmos.</p>
       <p>A data exibida é a da reclamação mais recente (Data de Abertura) no arquivo, por isso costuma haver alguns dias de defasagem.</p>
-      <p class="datas"><span>Dados atualizados até (Data de Abertura): <strong id="capaAbertura">–</strong></span><span>Última carga de dados: <strong id="capaCarga">–</strong></span><span>Última verificação na Anatel: <strong id="capaVerif">–</strong></span></p>
+      <p class="datas"><span class="dt">Dados atualizados até (Data de Abertura): <strong id="capaAbertura">–</strong><button type="button" class="i" aria-label="O que significa: Dados atualizados até (Data de Abertura)">i</button><em class="tip" role="tooltip">Data em que a reclamação mais recente do arquivo foi aberta pelo consumidor. É o limite dos dados: o painel não traz reclamações abertas depois dela.</em></span><span class="dt">Última carga de dados: <strong id="capaCarga">–</strong><button type="button" class="i" aria-label="O que significa: Última carga de dados">i</button><em class="tip" role="tooltip">Quando o painel foi atualizado pela última vez com um arquivo novo da Anatel. Só muda quando a Anatel publica dados novos.</em></span><span class="dt">Última verificação na Anatel: <strong id="capaVerif">–</strong><button type="button" class="i" aria-label="O que significa: Última verificação na Anatel">i</button><em class="tip" role="tooltip">Quando o sistema consultou o site da Anatel pela última vez, com ou sem arquivo novo. Se for mais recente que a carga, não havia dados novos.</em></span></p>
     </div>
   </div>
 </section>
@@ -827,6 +832,9 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   esconderTip(); Object.values(charts).forEach(c => c.resize()); if (t.dataset.t === "regional") desenharMapa(); if (t.dataset.t === "metodologia") abrirMetodologia();
 }));
 carregar().catch(e => { $("aviso").style.display = "block"; $("aviso").textContent = "Falha ao carregar: " + e; });
+</script>
+<script>
+document.addEventListener("click", e => { const b = e.target.closest(".capa .i"); document.querySelectorAll(".capa .dt.aberto").forEach(x => { if (!b || x !== b.parentElement) x.classList.remove("aberto"); }); if (b) b.parentElement.classList.toggle("aberto"); });
 </script>
 </body>
 </html>
