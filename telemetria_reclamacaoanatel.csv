@@ -9,3 +9,4 @@ data_hora_brasilia,pagina,visitante_id,pais,estado,cidade,dispositivo,navegador,
 2026-12-08 22:15:02,/m,b4c94771-52f8-4044-a7fd-66196b75402b,BR,SP,Osasco,mobile,Chrome,direto,pt-BR,384x832,ip,,,,,,,,,,,,,,,,,,,,
 2026-12-08 22:15:03,/m,b4c94771-52f8-4044-a7fd-66196b75402b,BR,SP,Região Metropolitana de São Paulo,mobile,Chrome,direto,pt-BR,384x832,gps,Osasco,-23.54,-46.81,,,,,,,,,,,,,,,,,
 2026-12-08 22:15:52,/,64a0b377-820a-48b7-ae1a-c495f563df05,BR,SP,Região Metropolitana de São Paulo,desktop,Edge,direto,pt-BR,1920x1080,gps,Osasco,-23.54,-46.8,,,,,,,,,,,,,,,,,
+2026-12-08 22:17:54,/m,15bb740f-ae9c-4956-9e13-223f3ea89374,BR,MG,Araxá,mobile,Safari,reclamacaoanatel.vercel.app,pt-BR,390x844,ip,,,,207w20ew,0,nova,1,29,29,geral>regional,geral:17|regional:12,,3,100,545,390x739,,America/Sao_Paulo,,0
