@@ -1,7 +1,9 @@
 """Função serverless (Vercel, Python): POST /api/acesso
 
 Registra uma linha por visita em telemetria_reclamacaoanatel.csv (neste repositório, via API do GitHub).
-Estado e cidade vêm dos cabeçalhos de geolocalização da Vercel (x-vercel-ip-*). O IP NÃO é gravado.
+Localização: se o visitante autorizar o navegador (GPS/Wi-Fi), vêm estado, cidade e bairro reais (fonte_local=gps) e
+coordenadas arredondadas a ~1 km. Sem autorização, usa o estado/cidade estimados pelo IP (cabeçalhos x-vercel-ip-*, fonte_local=ip).
+O endereço IP NÃO é gravado.
 
 Variáveis de ambiente (Vercel):
   GH_TELEMETRIA_TOKEN  token do GitHub com permissão de escrita em "Contents" deste repositório (obrigatória)
@@ -17,14 +19,15 @@ import base64, csv, io, json, os, random, re, time
 
 ARQ = "telemetria_reclamacaoanatel.csv"
 COLS = ["data_hora_brasilia", "pagina", "visitante_id", "pais", "estado", "cidade",
-        "dispositivo", "navegador", "origem", "idioma", "tela"]
+        "dispositivo", "navegador", "origem", "idioma", "tela",
+        "fonte_local", "bairro", "lat_aprox", "lon_aprox"]
 BRT = timezone(timedelta(hours=-3))
 BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|uptime|curl|python-requests", re.I)
 
 
 def _limpa(v, n=80):
     v = re.sub(r"[\r\n\t]+", " ", str(v or "")).strip()[:n]
-    return "'" + v if v[:1] in "=+-@" else v          # evita injeção de fórmula ao abrir no Excel
+    return "'" + v if v and v[0] in "=+-@" else v          # evita injeção de fórmula ao abrir no Excel
 
 
 def _navegador(ua):
@@ -39,18 +42,33 @@ def _dispositivo(ua):
     return "mobile" if re.search(r"Mobi|Android|iPhone", ua) else "tablet" if re.search(r"iPad|Tablet", ua) else "desktop"
 
 
+def _coord(v, lim):
+    try:
+        x = float(v)
+        return round(x, 2) if -lim <= x <= lim else None   # 2 casas decimais ≈ 1 km: precisão de bairro, sem expor endereço
+    except (TypeError, ValueError):
+        return None
+
+
 def _linha(h, corpo):
     ua = h.get("user-agent", "")
     ref = urlparse(corpo.get("ref") or "").netloc
     pag = corpo.get("pagina")
+    estado = _limpa(unquote(h.get("x-vercel-ip-country-region") or ""), 3) or "N/I"
+    cidade = _limpa(unquote(h.get("x-vercel-ip-city") or ""), 60) or "N/I"
+    pais, fonte, bairro, lat, lon = _limpa(h.get("x-vercel-ip-country"), 2), "ip", "", "", ""
+    la, lo = _coord(corpo.get("lat"), 90), _coord(corpo.get("lon"), 180)
+    if corpo.get("fonte") == "gps" and la is not None and lo is not None:
+        uf = _limpa(corpo.get("uf"), 2).upper()
+        if re.fullmatch(r"[A-Z]{2}", uf) and _limpa(corpo.get("cidade"), 60):
+            fonte, estado, cidade = "gps", uf, _limpa(corpo.get("cidade"), 60)
+            bairro, lat, lon, pais = _limpa(corpo.get("bairro"), 60), la, lo, "BR"
     return [datetime.now(BRT).strftime("%Y-%m-%d %H:%M:%S"),
             "/m" if pag == "/m" else "/",
-            _limpa(corpo.get("vid"), 36),
-            _limpa(h.get("x-vercel-ip-country"), 2),
-            _limpa(unquote(h.get("x-vercel-ip-country-region") or ""), 3) or "N/I",
-            _limpa(unquote(h.get("x-vercel-ip-city") or ""), 60) or "N/I",
+            _limpa(corpo.get("vid"), 36), pais, estado, cidade,
             _dispositivo(ua), _navegador(ua),
-            _limpa(ref or "direto", 60), _limpa(corpo.get("lang"), 10), _limpa(corpo.get("tela"), 12)]
+            _limpa(ref or "direto", 60), _limpa(corpo.get("lang"), 10), _limpa(corpo.get("tela"), 12),
+            fonte, bairro, lat, lon]
 
 
 def _gh(url, tok, metodo="GET", dados=None):

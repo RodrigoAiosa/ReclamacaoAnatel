@@ -434,9 +434,22 @@ addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
 carregar().then(() => { const h = location.hash.slice(1); if (["geral", "regional", "operadora", "servicos", "sobre"].includes(h)) ir(h); });
 </script>
 <script>
-/* telemetria de acesso: 1 registro por visita (estado e cidade vêm do servidor; IP não é gravado) */
-try { let v = localStorage.getItem("vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("vid", v); }
-  navigator.sendBeacon("/api/acesso", new Blob([JSON.stringify({vid: v, pagina: location.pathname.indexOf("/m") === 0 ? "/m" : "/", ref: document.referrer, lang: navigator.language, tela: screen.width + "x" + screen.height})], {type: "application/json"})); } catch (e) {}
+/* telemetria de acesso: 1 registro por visita. Pede a localização ao navegador (opcional); sem permissão, o servidor estima por IP. IP não é gravado. */
+(function () {
+  var enviado = false, base = {pagina: location.pathname.indexOf("/m") === 0 ? "/m" : "/", ref: document.referrer, lang: navigator.language, tela: screen.width + "x" + screen.height};
+  try { var v = localStorage.getItem("vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("vid", v); } base.vid = v; } catch (e) {}
+  function enviar(extra) { if (enviado) return; enviado = true; try { var d = Object.assign({}, base, extra || {}); navigator.sendBeacon("/api/acesso", new Blob([JSON.stringify(d)], {type: "application/json"})); } catch (e) {} }
+  addEventListener("pagehide", function () { enviar(); });
+  if (!navigator.geolocation) return enviar();
+  var limite = setTimeout(enviar, 12000);
+  navigator.geolocation.getCurrentPosition(function (p) {
+    var la = p.coords.latitude, lo = p.coords.longitude;
+    fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=pt&latitude=" + la + "&longitude=" + lo)
+      .then(function (r) { return r.json(); })
+      .then(function (g) { clearTimeout(limite); enviar({fonte: "gps", lat: la, lon: lo, uf: String(g.principalSubdivisionCode || "").replace("BR-", ""), cidade: g.city || g.locality || "", bairro: g.city && g.locality !== g.city ? g.locality : ""}); })
+      .catch(function () { clearTimeout(limite); enviar(); });
+  }, function () { clearTimeout(limite); enviar(); }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 600000});
+})();
 </script>
 </body>
 </html>
