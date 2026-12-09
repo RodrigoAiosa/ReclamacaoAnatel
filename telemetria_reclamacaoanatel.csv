@@ -37,3 +37,4 @@ data_hora_brasilia,pagina,visitante_id,pais,estado,cidade,dispositivo,navegador,
 2026-12-09 09:00:42,/,64a0b377-820a-48b7-ae1a-c495f563df05,BR,SP,Osasco,desktop,Edge,direto,pt-BR,1920x1080,gps,Cidade das Flores,-23.54,-46.81,9yj0zwzf,1,recorrente,2,5,5,capa,capa:5,,0,0,,1912x930,4g,America/Sao_Paulo,,0
 2026-12-09 09:01:16,/,64a0b377-820a-48b7-ae1a-c495f563df05,BR,SP,Osasco,desktop,Edge,direto,pt-BR,1920x1080,gps,Cidade das Flores,-23.54,-46.81,9yj0zwzf,2,recorrente,2,1,1,capa,capa:1,,0,0,,1912x930,4g,America/Sao_Paulo,,0
 2026-12-09 09:03:06,/,64a0b377-820a-48b7-ae1a-c495f563df05,BR,SP,Osasco,desktop,Edge,direto,pt-BR,1920x1080,gps,Cidade das Flores,-23.54,-46.81,9yj0zwzf,3,recorrente,2,5,5,capa,capa:5,,0,0,,1912x930,4g,America/Sao_Paulo,,0
+2026-12-09 09:04:26,/m,5cb04c8a-3ea9-4a8d-a9f0-89f316d953ca,BR,MG,Araxá,mobile,Safari,reclamacaoanatel.vercel.app,pt-BR,390x844,ip,,,,4xwt3mbc,0,recorrente,2,2,2,regional,regional:2,,0,0,299,390x699,,America/Sao_Paulo,,0
