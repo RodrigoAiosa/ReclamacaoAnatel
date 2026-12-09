@@ -20,7 +20,9 @@ import base64, csv, io, json, os, random, re, time
 ARQ = "telemetria_reclamacaoanatel.csv"
 COLS = ["data_hora_brasilia", "pagina", "visitante_id", "pais", "estado", "cidade",
         "dispositivo", "navegador", "origem", "idioma", "tela",
-        "fonte_local", "bairro", "lat_aprox", "lon_aprox"]
+        "fonte_local", "bairro", "lat_aprox", "lon_aprox",
+        "visita_id", "parte", "tipo_visitante", "n_visitas", "duracao_s", "tempo_ativo_s", "telas_visitadas", "tempo_por_tela_s",
+        "filtros_usados", "n_cliques", "rolagem_max_pct", "carga_ms", "janela", "conexao", "fuso", "utm", "erros_js"]
 BRT = timezone(timedelta(hours=-3))
 BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|uptime|curl|python-requests", re.I)
 
@@ -50,6 +52,13 @@ def _coord(v, lim):
         return None
 
 
+def _int(v, mx):
+    try:
+        return max(0, min(int(float(v)), mx))
+    except (TypeError, ValueError):
+        return ""
+
+
 def _linha(h, corpo):
     ua = h.get("user-agent", "")
     ref = urlparse(corpo.get("ref") or "").netloc
@@ -68,7 +77,14 @@ def _linha(h, corpo):
             _limpa(corpo.get("vid"), 36), pais, estado, cidade,
             _dispositivo(ua), _navegador(ua),
             _limpa(ref or "direto", 60), _limpa(corpo.get("lang"), 10), _limpa(corpo.get("tela"), 12),
-            fonte, bairro, lat, lon]
+            fonte, bairro, lat, lon,
+            _limpa(corpo.get("pid"), 12), _int(corpo.get("seq"), 99),
+            "recorrente" if (_int(corpo.get("nv"), 10**6) or 1) > 1 else "nova", _int(corpo.get("nv"), 10**6),
+            _int(corpo.get("dur"), 86400), _int(corpo.get("ativo"), 86400),
+            _limpa(corpo.get("telas"), 300), _limpa(corpo.get("tempos"), 300), _limpa(corpo.get("filtros"), 300),
+            _int(corpo.get("cliques"), 100000), _int(corpo.get("rolou"), 100), _int(corpo.get("carga"), 600000),
+            _limpa(corpo.get("vp"), 12), _limpa(corpo.get("net"), 10), _limpa(corpo.get("tz"), 40),
+            _limpa(corpo.get("utm"), 80), _int(corpo.get("erros"), 1000)]
 
 
 def _gh(url, tok, metodo="GET", dados=None):
@@ -121,7 +137,7 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            n = min(int(self.headers.get("content-length") or 0), 2048)
+            n = min(int(self.headers.get("content-length") or 0), 6000)
             corpo = json.loads(self.rfile.read(n) or b"{}")
             if BOT.search(self.headers.get("user-agent", "")):
                 return self._resp(204)

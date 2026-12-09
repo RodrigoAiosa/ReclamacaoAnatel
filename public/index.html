@@ -813,7 +813,7 @@ function renderMetodologia(X) {
     "Na aba Qualidade do Atendimento, as etapas do funil não são estritamente encadeadas: “avaliadas” é a parcela dos consumidores que informou se o problema foi resolvido, e a taxa de resolução considera só essas. A dispersão mostra apenas operadoras com ao menos 200 avaliações, e o último mês costuma parecer melhor por ter poucas avaliações.",
     "As operadoras mostradas são as 20 de maior volume; as demais entram nos totais, mas não nos rankings.",
     "Dados da fonte podem ser corrigidos pela Anatel depois da publicação, e o último mês costuma estar incompleto.",
-    "Privacidade: cada visita registra data, página, dispositivo e navegador, com um código aleatório do navegador. Se você autorizar a localização, guardamos estado, cidade, bairro e coordenadas arredondadas (~1 km); se não autorizar, usamos uma estimativa pelo IP, que pode divergir do local real (principalmente no celular). Não guardamos o endereço IP nem dados pessoais."
+    "Privacidade: em cada visita registramos data, página, dispositivo, navegador, tempo de uso, abas visitadas, filtros usados e cliques, com um código aleatório do navegador. Se você autorizar a localização, guardamos estado, cidade, bairro e coordenadas arredondadas (~1 km); se não autorizar, usamos uma estimativa pelo IP, que pode divergir do local real (principalmente no celular). Não guardamos o endereço IP nem dados pessoais."
   ].map(t => `<li>${t}</li>`).join("");
   const d = s.dist.slice().reverse();
   grafico("cNota", {type: "bar", plugins: [rotFmt(v => compacto(v))],
@@ -1011,21 +1011,51 @@ carregar().catch(e => { $("aviso").style.display = "block"; $("aviso").textConte
 document.addEventListener("click", e => { const b = e.target.closest(".capa .i"); document.querySelectorAll(".capa .dt.aberto").forEach(x => { if (!b || x !== b.parentElement) x.classList.remove("aberto"); }); if (b) b.parentElement.classList.toggle("aberto"); });
 </script>
 <script>
-/* telemetria de acesso: 1 registro por visita. Pede a localização ao navegador (opcional); sem permissão, o servidor estima por IP. IP não é gravado. */
+/* telemetria de navegação: 1 registro por "parte" da visita, enviado quando a página fica em segundo plano ou é fechada.
+   Mede tempo na página, telas/abas visitadas (com tempo em cada), filtros, cliques, rolagem e localização (se autorizada). IP não é gravado. */
 (function () {
-  var enviado = false, base = {pagina: location.pathname.indexOf("/m") === 0 ? "/m" : "/", ref: document.referrer, lang: navigator.language, tela: screen.width + "x" + screen.height};
-  try { var v = localStorage.getItem("vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("vid", v); } base.vid = v; } catch (e) {}
-  function enviar(extra) { if (enviado) return; enviado = true; try { var d = Object.assign({}, base, extra || {}); navigator.sendBeacon("/api/acesso", new Blob([JSON.stringify(d)], {type: "application/json"})); } catch (e) {} }
-  addEventListener("pagehide", function () { enviar(); });
-  if (!navigator.geolocation) return enviar();
-  var limite = setTimeout(enviar, 12000);
-  navigator.geolocation.getCurrentPosition(function (p) {
-    var la = p.coords.latitude, lo = p.coords.longitude;
-    fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=pt&latitude=" + la + "&longitude=" + lo)
-      .then(function (r) { return r.json(); })
-      .then(function (g) { clearTimeout(limite); enviar({fonte: "gps", lat: la, lon: lo, uf: String(g.principalSubdivisionCode || "").replace("BR-", ""), cidade: g.city || g.locality || "", bairro: g.city && g.locality !== g.city ? g.locality : ""}); })
-      .catch(function () { clearTimeout(limite); enviar(); });
-  }, function () { clearTimeout(limite); enviar(); }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 600000});
+  var M = location.pathname.indexOf("/m") === 0, agora = Date.now;
+  var base = {pagina: M ? "/m" : "/", ref: document.referrer, lang: navigator.language, tela: screen.width + "x" + screen.height, pid: Math.random().toString(36).slice(2, 10)};
+  var nv = 1; try { var v = localStorage.getItem("vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + agora()); localStorage.setItem("vid", v); } base.vid = v; nv = (+localStorage.getItem("nv") || 0) + 1; localStorage.setItem("nv", nv); } catch (e) {}
+  base.nv = nv;
+  var q = new URLSearchParams(location.search); base.utm = ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k) || ""; }).filter(Boolean).join("/");
+  try { base.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  base.net = (navigator.connection && navigator.connection.effectiveType) || "";
+  var seq = 0, t0 = agora(), vis = document.visibilityState !== "hidden", tVis = agora(), ativo = 0, tela, caminho = [], tempos = {}, filtros = [], cliques = 0, rolou = 0, erros = 0, loc = null, sujo = true;
+  function telaAtual() { if (M) return (location.hash || "#geral").slice(1) || "geral"; if (location.hash !== "#painel") return "capa"; var t = document.querySelector(".tab.on"); return "painel/" + ((t && t.dataset.t) || "geral"); }
+  function acumula() { if (vis) { var n = agora(); ativo += n - tVis; if (tela) tempos[tela] = (tempos[tela] || 0) + (n - tVis); tVis = n; } }
+  function mudou() { var n = telaAtual(); if (n !== tela) { acumula(); tela = n; caminho.push(n); } }
+  tela = telaAtual(); caminho = [tela];
+  addEventListener("click", function () { cliques++; setTimeout(mudou, 0); }, true);
+  addEventListener("hashchange", mudou);
+  addEventListener("change", function (e) { var t = e.target; if (t && t.tagName === "SELECT" && filtros.length < 20) filtros.push((t.id || "sel") + "=" + String(t.value).slice(0, 30)); }, true);
+  addEventListener("scroll", function () { var p = Math.round(100 * (scrollY + innerHeight) / Math.max(1, document.documentElement.scrollHeight)); if (p > rolou) rolou = Math.min(p, 100); }, {passive: true, capture: true});
+  addEventListener("error", function () { erros++; });
+  function enviar() {
+    if (!sujo) return; sujo = false;
+    var d = Object.assign({}, base, loc || {}, {seq: seq, dur: Math.round((agora() - t0) / 1000), ativo: Math.round(ativo / 1000), telas: caminho.join(">"),
+      tempos: Object.keys(tempos).map(function (k) { return k + ":" + Math.round(tempos[k] / 1000); }).join("|"), filtros: filtros.join(";"), cliques: cliques, rolou: rolou, erros: erros, vp: innerWidth + "x" + innerHeight});
+    try { var nav = performance.getEntriesByType("navigation")[0]; if (seq === 0 && nav) d.carga = Math.round(nav.duration); } catch (e) {}
+    if (seq === 0 || d.ativo > 0 || cliques) { try { navigator.sendBeacon("/api/acesso", new Blob([JSON.stringify(d)], {type: "application/json"})); } catch (e) {} }
+    seq++; caminho = [tela]; tempos = {}; filtros = []; cliques = 0; ativo = 0;
+  }
+  function oculta() { acumula(); vis = false; enviar(); }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") oculta();
+    else { vis = true; tVis = agora(); t0 = agora(); sujo = true; }
+  });
+  addEventListener("pagehide", oculta);
+  /* localização (opcional): GPS do navegador -> estado/cidade/bairro; se negada ou indisponível, o servidor estima por IP */
+  function geo(la, lo) {
+    var f = {fonte: "gps", lat: la, lon: lo};
+    return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=pt-BR&lat=" + la + "&lon=" + lo).then(function (r) { return r.json(); }).then(function (g) {
+      var a = g.address || {}; f.uf = String(a["ISO3166-2-lvl4"] || "").replace("BR-", ""); f.cidade = a.city || a.town || a.municipality || a.village || ""; f.bairro = a.suburb || a.neighbourhood || a.city_district || ""; if (!f.uf || !f.cidade) throw 0; return f;
+    }).catch(function () {
+      return fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=pt&latitude=" + la + "&longitude=" + lo).then(function (r) { return r.json(); }).then(function (g) {
+        var reg = /regi[ãa]o|metropolitana|microrregi/i; f.uf = String(g.principalSubdivisionCode || "").replace("BR-", ""); f.cidade = (g.city && !reg.test(g.city)) ? g.city : (g.locality || ""); f.bairro = ""; return f; });
+    });
+  }
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { geo(p.coords.latitude, p.coords.longitude).then(function (f) { loc = f; }).catch(function () {}); }, function () {}, {enableHighAccuracy: true, timeout: 10000, maximumAge: 600000});
 })();
 </script>
 </body>
