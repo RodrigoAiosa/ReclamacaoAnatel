@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1720" width="1400" height="1720" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1870" width="1400" height="1870" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d4f"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M10 0L0 5L10 10z" fill="#2e7d4f"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".12"/></filter></defs>
-<rect width="1400" height="1720" fill="#ffffff"/>
+<rect width="1400" height="1870" fill="#ffffff"/>
 <text x="700.0" y="43.1" font-size="26" font-weight="800" fill="#14573a" text-anchor="middle">Fluxo completo do projeto — da Anatel ao painel</text>
 <rect x="14" y="60" width="1372" height="130" rx="16" fill="#e6f1ea" opacity=".55"/>
 <text transform="translate(40 125.0) rotate(-90)" font-size="15" font-weight="800" letter-spacing="2" fill="#14573a" text-anchor="middle">GATILHOS</text>
@@ -52,7 +52,7 @@
 <text x="750" y="596.4" font-size="12.5" font-weight="600" fill="#14573a" text-anchor="middle">não (diferente)</text>
 <rect x="400" y="614" width="600" height="96" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
 <text x="700.0" y="646.2" font-size="15" font-weight="700" fill="#1b2b24" text-anchor="middle">4 · Extrair o CSV e agregar com DuckDB (~25 s)</text>
-<text x="700.0" y="667.2" font-size="15" font-weight="400" fill="#1b2b24" text-anchor="middle">mês × serviço × prestadora × UF | assunto | dia</text>
+<text x="700.0" y="667.2" font-size="15" font-weight="400" fill="#1b2b24" text-anchor="middle">mês × serviço × prestadora × (UF | assunto) · e por dia</text>
 <text x="700.0" y="688.2" font-size="15" font-weight="400" fill="#1b2b24" text-anchor="middle">demandas, respostas, resolvidas, reabertas, notas 1–5, prazo</text>
 <path d="M700,710 L700,748" fill="none" stroke="#2e7d4f" stroke-width="2.4" marker-end="url(#ah)"/>
 <rect x="400" y="750" width="600" height="70" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
@@ -101,7 +101,7 @@
 <text x="295" y="1274.4" font-size="12.5" font-weight="600" fill="#14573a" text-anchor="middle">webhook de push</text>
 <rect x="560" y="1290" width="360" height="140" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
 <text x="740.0" y="1334.9" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">public/ (estático)</text>
-<text x="740.0" y="1354.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">index.html — desktop, 5 abas</text>
+<text x="740.0" y="1354.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">index.html — desktop, 6 abas</text>
 <text x="740.0" y="1374.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">m.html — celular (/m)</text>
 <text x="740.0" y="1394.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">brasil-uf.json · logos · capa</text>
 <rect x="990" y="1290" width="370" height="140" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
@@ -116,7 +116,7 @@
 <rect x="130" y="1530" width="560" height="130" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
 <text x="410.0" y="1569.9" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">Navegador</text>
 <text x="410.0" y="1589.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">computador → index.html</text>
-<text x="410.0" y="1609.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">celular → m.html (redirecionamento automático em telas pequenas)</text>
+<text x="410.0" y="1609.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">celular → m.html (redireciona se tela ≤ 700 px e toque)</text>
 <text x="410.0" y="1629.9" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">executa o JavaScript e pede os dados à API</text>
 <rect x="930" y="1530" width="430" height="130" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
 <text x="1145.0" y="1569.9" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">Painel interativo (Chart.js)</text>
@@ -132,4 +132,23 @@
 <path d="M1250,1430 L1250,1530" fill="none" stroke="#14573a" stroke-width="2.4" marker-end="url(#ah)" marker-start="url(#ahs)"/>
 <rect x="1160.2" y="1468" width="179.6" height="22" rx="6" fill="#f4faf6" stroke="#14573a" stroke-width="1"/>
 <text x="1250" y="1484.4" font-size="12.5" font-weight="600" fill="#14573a" text-anchor="middle">GET /api/dados  ⇄  JSON</text>
+<rect x="14" y="1710" width="1372" height="150" rx="16" fill="#e6f1ea" opacity=".55"/>
+<text transform="translate(40 1785) rotate(-90)" font-size="15" font-weight="800" letter-spacing="2" fill="#14573a" text-anchor="middle">TELEMETRIA</text>
+<rect x="130" y="1745" width="340" height="96" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
+<text x="300" y="1775" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">Navegador (JS do painel)</text>
+<text x="300" y="1796" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">sendBeacon ao ocultar ou fechar a página</text>
+<text x="300" y="1816" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">tempo, telas, filtros, UTM · sem IP</text>
+<rect x="530" y="1745" width="340" height="96" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
+<text x="700" y="1775" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">api/acesso.py · POST /api/acesso</text>
+<text x="700" y="1796" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">descarta robôs (LinkedInBot etc.)</text>
+<text x="700" y="1816" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">local por IP; GPS só se autorizado</text>
+<rect x="930" y="1745" width="340" height="96" rx="12" fill="#ffffff" stroke="#1f6b46" stroke-width="2"/>
+<text x="1100" y="1775" font-size="14" font-weight="700" fill="#1b2b24" text-anchor="middle">telemetria_reclamacaoanatel.csv</text>
+<text x="1100" y="1796" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">commit via API do GitHub com [skip ci]</text>
+<text x="1100" y="1816" font-size="14" font-weight="400" fill="#1b2b24" text-anchor="middle">não gera novo deploy</text>
+<path d="M310,1660 L310,1745" fill="none" stroke="#2e7d4f" stroke-width="2.4" marker-end="url(#ah)"/>
+<path d="M470,1793 L530,1793" fill="none" stroke="#2e7d4f" stroke-width="2.4" marker-end="url(#ah)"/>
+<path d="M870,1793 L930,1793" fill="none" stroke="#2e7d4f" stroke-width="2.4" marker-end="url(#ah)"/>
+<rect x="251" y="1688" width="118" height="22" rx="6" fill="#f4faf6" stroke="#2e7d4f" stroke-width="1"/>
+<text x="310" y="1704" font-size="12.5" font-weight="600" fill="#14573a" text-anchor="middle">a cada visita</text>
 </svg>
