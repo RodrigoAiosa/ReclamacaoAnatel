@@ -26,7 +26,19 @@ COLS = ["data_hora_brasilia", "pagina", "visitante_id", "pais", "estado", "cidad
 BRT = timezone(timedelta(hours=-3))
 BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|uptime|curl|python-requests"
                  r"|linkedinbot|apache-httpclient|facebookexternalhit|whatsapp|telegrambot|slackbot|twitterbot", re.I)
-LINKEDIN_APP = re.compile(r"LinkedInApp|\[LinkedIn", re.I)   # navegador interno do app do LinkedIn: visita humana, não descartar
+# Os robôs de prévia/verificação do LinkedIn (Microsoft) abrem a página com Chrome "normal" (UA comum, executam JS) a partir de
+# datacenters dos EUA (ex.: Boydton/VA = Azure), então o User-Agent não os denuncia: filtramos pela cidade do datacenter.
+# Ajustável sem deploy de código: variável de ambiente IGNORAR_CIDADES_DC (separada por vírgula).
+DC_CIDADES = {c.strip().lower() for c in os.environ.get(
+    "IGNORAR_CIDADES_DC", "Boydton,Ashburn,Council Bluffs,The Dalles,Quincy,Moses Lake").split(",") if c.strip()}
+
+
+def _datacenter(h):
+    return (unquote(h.get("x-vercel-ip-country") or "").upper() == "US"
+            and unquote(h.get("x-vercel-ip-city") or "").strip().lower() in DC_CIDADES)
+
+
+LINKEDIN_APP =re.compile(r"LinkedInApp|\[LinkedIn", re.I)   # navegador interno do app do LinkedIn: visita humana, não descartar
 
 
 def _limpa(v, n=80):
@@ -146,6 +158,8 @@ class handler(BaseHTTPRequestHandler):
             if BOT.search(self.headers.get("user-agent", "")):
                 return self._resp(204)
             h = {k.lower(): v for k, v in self.headers.items()}
+            if _datacenter(h):                          # robô de prévia (LinkedIn/Azure etc.): não conta como visita
+                return self._resp(204)
             gravar(_linha(h, corpo))
             self._resp(204)
         except Exception as e:                          # telemetria nunca pode quebrar o dashboard
