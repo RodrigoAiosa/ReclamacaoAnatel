@@ -24,7 +24,9 @@ COLS = ["data_hora_brasilia", "pagina", "visitante_id", "pais", "estado", "cidad
         "visita_id", "parte", "tipo_visitante", "n_visitas", "duracao_s", "tempo_ativo_s", "telas_visitadas", "tempo_por_tela_s",
         "filtros_usados", "n_cliques", "rolagem_max_pct", "carga_ms", "janela", "conexao", "fuso", "utm", "erros_js"]
 BRT = timezone(timedelta(hours=-3))
-BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|uptime|curl|python-requests", re.I)
+BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|uptime|curl|python-requests"
+                 r"|linkedinbot|apache-httpclient|facebookexternalhit|whatsapp|telegrambot|slackbot|twitterbot", re.I)
+LINKEDIN_APP = re.compile(r"LinkedInApp|\[LinkedIn", re.I)   # navegador interno do app do LinkedIn: visita humana, não descartar
 
 
 def _limpa(v, n=80):
@@ -62,6 +64,8 @@ def _int(v, mx):
 def _linha(h, corpo):
     ua = h.get("user-agent", "")
     ref = urlparse(corpo.get("ref") or "").netloc
+    if not ref and LINKEDIN_APP.search(ua):
+        ref = "linkedin_app"                      # o app do LinkedIn costuma abrir o link sem Referer
     pag = corpo.get("pagina")
     estado = _limpa(unquote(h.get("x-vercel-ip-country-region") or ""), 3) or "N/I"
     cidade = _limpa(unquote(h.get("x-vercel-ip-city") or ""), 60) or "N/I"
