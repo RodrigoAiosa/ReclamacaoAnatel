@@ -812,7 +812,8 @@ function renderMetodologia(X) {
     "Nas demais abas, os filtros valem para toda a página, com exceções: o filtro de UF não se aplica aos gráficos de assuntos nem ao detalhe diário; as comparações entre serviços ignoram o filtro de Serviço; o mapa de calor ignora o filtro de Operadora.",
     "Na aba Qualidade do Atendimento, as etapas do funil não são estritamente encadeadas: “avaliadas” é a parcela dos consumidores que informou se o problema foi resolvido, e a taxa de resolução considera só essas. A dispersão mostra apenas operadoras com ao menos 200 avaliações, e o último mês costuma parecer melhor por ter poucas avaliações.",
     "As operadoras mostradas são as 20 de maior volume; as demais entram nos totais, mas não nos rankings.",
-    "Dados da fonte podem ser corrigidos pela Anatel depois da publicação, e o último mês costuma estar incompleto."
+    "Dados da fonte podem ser corrigidos pela Anatel depois da publicação, e o último mês costuma estar incompleto.",
+    "Privacidade: cada visita registra data, página, estado e cidade aproximados (pela rede de acesso), dispositivo e navegador, com um código aleatório do navegador. Não guardamos o endereço IP nem dados pessoais."
   ].map(t => `<li>${t}</li>`).join("");
   const d = s.dist.slice().reverse();
   grafico("cNota", {type: "bar", plugins: [rotFmt(v => compacto(v))],
@@ -1008,6 +1009,11 @@ carregar().catch(e => { $("aviso").style.display = "block"; $("aviso").textConte
 </script>
 <script>
 document.addEventListener("click", e => { const b = e.target.closest(".capa .i"); document.querySelectorAll(".capa .dt.aberto").forEach(x => { if (!b || x !== b.parentElement) x.classList.remove("aberto"); }); if (b) b.parentElement.classList.toggle("aberto"); });
+</script>
+<script>
+/* telemetria de acesso: 1 registro por visita (estado e cidade vêm do servidor; IP não é gravado) */
+try { let v = localStorage.getItem("vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("vid", v); }
+  navigator.sendBeacon("/api/acesso", new Blob([JSON.stringify({vid: v, pagina: location.pathname.indexOf("/m") === 0 ? "/m" : "/", ref: document.referrer, lang: navigator.language, tela: screen.width + "x" + screen.height})], {type: "application/json"})); } catch (e) {}
 </script>
 </body>
 </html>

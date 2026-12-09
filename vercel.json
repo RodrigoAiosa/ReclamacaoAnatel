@@ -5,6 +5,9 @@
     "api/dados.py": {
       "includeFiles": "data/**",
       "maxDuration": 10
+    },
+    "api/acesso.py": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
