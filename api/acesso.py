@@ -111,7 +111,13 @@ class handler(BaseHTTPRequestHandler):
             gravar(_linha(h, corpo))
             self._resp(204)
         except Exception as e:                          # telemetria nunca pode quebrar o dashboard
-            print("telemetria falhou:", repr(e))
+            det = ""
+            if isinstance(e, er.HTTPError):
+                try:
+                    det = e.read().decode("utf-8", "replace")[:300]
+                except Exception:
+                    pass
+            print("telemetria falhou:", repr(e), det)
             self._resp(204)
 
     do_GET = lambda self: self._resp(405)
