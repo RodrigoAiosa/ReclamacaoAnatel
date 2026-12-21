@@ -1,14 +1,14 @@
 {
-  "atualizado_em": "2026-12-19T06:43:53+00:00",
-  "ultima_data_abertura": "2026-12-17",
+  "atualizado_em": "2026-12-21T06:43:38+00:00",
+  "ultima_data_abertura": "2026-12-18",
   "origem": "https://www.anatel.gov.br/dadosabertos/paineis_de_dados/consumidor/indicadores_qualidade_atendimento.zip",
-  "sha256": "538aabf3209e94e2d160b98637fb76e98db8c0ba0c159386210ff0777fad7a92",
-  "registros_origem": 12297615,
+  "sha256": "355d8e54db5566cb264bc6d3e9c3012f228ceb5ded86845753a101fca06eb6b7",
+  "registros_origem": 12306716,
   "periodo": [
     "2019-11",
     "2026-12"
   ],
-  "linhas_agregadas": 379724,
+  "linhas_agregadas": 380031,
   "versao": 3,
   "medidas": [
     "dem",
